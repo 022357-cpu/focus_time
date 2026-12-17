@@ -3,92 +3,374 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>집중 타이머</title>
+<title>집중 타이머 실험실</title>
 <style>
-:root{--bg:#e9e6f4;--ink:#2b1f45;--sub:#6e6488;--ring:#cfc9e3;--acc:#5b3fd1;--card:#f7f5fc;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#1a1530;--ink:#ece8fa;--sub:#a79dc9;--ring:#352d57;--acc:#a894ff;--card:#241d42;color-scheme:dark}}
+:root{--bg:#e9e6f4;--ink:#2b1f45;--sub:#62587e;--ring:#cfc9e3;--acc:#5b3fd1;--on-acc:#fff;--card:#f7f5fc;--mark:#c2410c;--warn-bg:#fff0cf;--warn-ink:#5c3d00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1530;--ink:#ece8fa;--sub:#a79dc9;--ring:#3b3260;--acc:#a894ff;--on-acc:#1a1530;--card:#241d42;--mark:#ff9a5c;--warn-bg:#463611;--warn-ink:#ffe3a3;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;display:flex;justify-content:center;align-items:center;padding:24px 16px}
-main{width:100%;max-width:400px;text-align:center}
-.tabs{display:inline-flex;background:var(--card);border-radius:999px;padding:4px;margin-bottom:24px}
-.tabs button{border:0;background:none;color:var(--sub);font:inherit;font-weight:600;padding:8px 18px;border-radius:999px;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
-.dial{position:relative;width:min(80vw,320px);aspect-ratio:1;margin:0 auto}
-svg{width:100%;height:100%;transform:rotate(-90deg)}
-circle{fill:none;stroke-width:10}
-.track{stroke:var(--ring)}
-.prog{stroke:var(--acc);stroke-linecap:round}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:1.2rem;margin:0 0 14px}
+h2{font-size:1.2rem;margin:38px 0 6px;line-height:1.35}
+h2:first-child{margin-top:0}
+p{margin:6px 0 12px;max-width:62ch}
+.sub{color:var(--sub);font-size:.92rem}
+nav{display:flex;background:var(--card);border-radius:999px;padding:4px;margin-bottom:28px}
+nav button{flex:1;border:0;background:none;color:var(--sub);font:inherit;font-weight:600;padding:9px 4px;border-radius:999px;cursor:pointer}
+nav button[aria-current=page]{background:var(--acc);color:var(--on-acc)}
+button,input,select{font:inherit;color:inherit}
+.btn{border:1.5px solid var(--ring);background:var(--card);border-radius:14px;padding:11px 16px;font-weight:600;cursor:pointer;min-height:46px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+input[type=text],input[type=number]{border:1.5px solid var(--ring);background:var(--card);border-radius:12px;padding:10px 12px;min-height:46px}
+input[type=number]{width:80px}
+label{display:inline-flex;align-items:center;gap:8px}
+.timer{max-width:440px;margin:0 auto;text-align:center}
+.timer .row{justify-content:center}
+.timer .even .btn{flex:1}
+.timer p{margin-left:auto;margin-right:auto}
+.dial{position:relative;width:min(80vw,320px);aspect-ratio:1;margin:0 auto 20px}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial circle{fill:none;stroke-width:9}
 .time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.time b{font-size:3.6rem;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-1px}
-.time span{color:var(--sub);font-size:.95rem}
-.row{display:flex;gap:10px;margin:28px 0 18px}
-.row button{flex:1;padding:14px;border-radius:14px;border:1.5px solid var(--ring);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
-.row .main{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.count{color:var(--sub);font-size:.95rem}
+.time b{font-size:3.6rem;font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1.2}
+.wide{width:100%}
+.drift{width:100%;min-height:64px;border-color:var(--mark);font-size:1.05rem}
+.pad{width:100%;height:280px;border:0;border-radius:24px;background:var(--ring);color:var(--ink);font-size:1.3rem;font-weight:700;cursor:pointer;touch-action:manipulation}
+.pad.go{background:var(--acc);color:var(--on-acc)}
+.stars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.figures{display:flex;flex-wrap:wrap;gap:8px 32px;margin:12px 0}
+.figures div{color:var(--sub);font-size:.92rem}.figures b{display:block;font-size:1.5rem;color:var(--ink);line-height:1.3}
+.notice{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:10px 14px;margin:12px 0}
+svg.chart{display:block;width:100%;height:auto;margin:8px 0}
+svg text{fill:var(--sub);font-size:13px;font-family:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--ring)}th{color:var(--sub);font-weight:600;white-space:nowrap}td .btn{white-space:nowrap}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+.num{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
+summary{cursor:pointer;color:var(--sub)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 10px;border-radius:6px;font-size:.88rem;display:none;z-index:9;max-width:240px}
 </style>
 </head>
 <body>
-<main>
-  <div class="tabs" role="group" aria-label="모드">
-    <button data-m="25" aria-pressed="true">집중 25분</button>
-    <button data-m="5" aria-pressed="false">휴식 5분</button>
-  </div>
-  <div class="dial">
-    <svg viewBox="0 0 120 120" aria-hidden="true">
-      <circle class="track" cx="60" cy="60" r="54"/>
-      <circle class="prog" id="prog" cx="60" cy="60" r="54"/>
-    </svg>
-    <div class="time"><b id="t">25:00</b><span id="state">준비</span></div>
-  </div>
-  <div class="row">
-    <button class="main" id="go">시작</button>
-    <button id="reset">초기화</button>
-  </div>
-  <div class="count" id="count"></div>
-</main>
-<script>
-const C=2*Math.PI*54,$=id=>document.getElementById(id);
-const prog=$("prog");prog.style.strokeDasharray=C;
-let mins=25,total=mins*60000,left=total,end=0,timer=null;
-const today=new Date().toISOString().slice(0,10),KEY="focus-"+today;
-let done=0;try{done=+localStorage.getItem(KEY)||0}catch(e){}
-const fmt=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
-function draw(){
-  $("t").textContent=fmt(left);
-  prog.style.strokeDashoffset=C*(1-left/total);
-  $("count").textContent=`오늘 완료한 집중 세션 ${done}회`;
-  document.title=timer?`${fmt(left)} · 집중 타이머`:"집중 타이머";
+<div class="wrap"><h1>집중 타이머 실험실</h1><nav id="nav" aria-label="화면"></nav><main id="view"></main></div>
+<div id="tip" role="status"></div>
+
+<!-- ───────────── 1. 핵심 알고리즘 (화면과 무관한 순수 함수) ───────────── -->
+<script id="core">
+"use strict";
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+function rng(seed) { // 씨앗을 주면 항상 같은 난수열 (mulberry32)
+  return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
-function beep(){
-  try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();
-  o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;
-  o.start();o.stop(a.currentTime+.6)}catch(e){}
+function shuffle(arr, rand = Math.random) { // 피셔-예이츠
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
 }
-function tick(){
-  left=Math.max(0,end-Date.now());
-  if(left===0){
-    clearInterval(timer);timer=null;beep();
-    if(mins===25){done++;try{localStorage.setItem(KEY,done)}catch(e){}}
-    $("go").textContent="시작";$("state").textContent="완료!";
+
+/* 카플란-마이어 생존곡선
+   관측값 {time, event}: event가 참이면 time분에 첫 이탈, 거짓이면 time분까지 이탈 없이 세션이 끝남(중도절단).
+   S(t) = Π (1 - d/n)   d: 그 순간 이탈한 세션 수, n: 그 직전까지 집중을 유지하던 세션 수
+   신뢰구간은 그린우드 분산을 log(-log S) 척도에서 계산해 0과 1을 벗어나지 않게 한다. */
+function kaplanMeier(obs) {
+  const times = [...new Set(obs.filter(o => o.event).map(o => o.time))].sort((a, b) => a - b);
+  let s = 1, v = 0;
+  const steps = [{ t: 0, s: 1, lo: 1, hi: 1, n: obs.length, d: 0 }];
+  for (const t of times) {
+    const n = obs.filter(o => o.time >= t).length, d = obs.filter(o => o.event && o.time === t).length;
+    s *= 1 - d / n;
+    if (n > d) v += d / (n * (n - d));
+    let lo = 0, hi = 0;
+    if (s > 0) { const c = 1.96 * Math.sqrt(v) / Math.abs(Math.log(s)); lo = s ** Math.exp(c); hi = s ** Math.exp(-c); }
+    else hi = steps.at(-1).hi;
+    steps.push({ t, s, lo, hi, n, d });
   }
-  draw();
+  const half = steps.find(x => x.s <= .5 + 1e-12);
+  return { steps, median: half ? half.t : null, end: Math.max(...obs.map(o => o.time)) };
 }
-$("go").onclick=()=>{
-  if(timer){clearInterval(timer);timer=null;$("go").textContent="계속";$("state").textContent="일시정지";draw();return}
-  if(left===0)left=total;
-  end=Date.now()+left;timer=setInterval(tick,250);
-  $("go").textContent="일시정지";$("state").textContent=mins===25?"집중 중":"쉬는 중";tick();
-};
-function reset(){clearInterval(timer);timer=null;left=total;$("go").textContent="시작";$("state").textContent="준비";draw()}
-$("reset").onclick=reset;
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
-  mins=+b.dataset.m;total=mins*60000;
-  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  reset();
+// 부트스트랩 95% 신뢰구간: 표본에서 복원추출을 되풀이해 평균이 얼마나 흔들리는지 본다
+function bootstrap(x, rand, times = 4000) {
+  const m = Array.from({ length: times }, () => { let s = 0; for (let i = 0; i < x.length; i++) s += x[Math.floor(rand() * x.length)]; return s / x.length; }).sort((a, b) => a - b);
+  return [m[Math.floor(times * .025)], m[Math.floor(times * .975)]];
+}
+// 순열 검정(여러 집단): 집단 간 제곱합이 이름표를 섞었을 때보다 유난히 큰가
+function permutationGroups(groups, rand, times = 5000) {
+  const all = groups.flat(), g = mean(all);
+  const between = a => { let i = 0, s = 0; for (const x of groups) { s += x.length * (mean(a.slice(i, i + x.length)) - g) ** 2; i += x.length; } return s; };
+  const obs = between(all); let hit = 0;
+  for (let k = 0; k < times; k++) if (between(shuffle(all, rand)) >= obs - 1e-9) hit++;
+  return (hit + 1) / (times + 1);
+}
+// 짝지은 자료의 부호 순열 검정: 전후 차이의 부호를 무작위로 뒤집는다
+function signFlipTest(diff, rand, times = 5000) {
+  const obs = Math.abs(mean(diff)); let hit = 0;
+  for (let k = 0; k < times; k++) if (Math.abs(mean(diff.map(d => rand() < .5 ? d : -d))) >= obs - 1e-9) hit++;
+  return (hit + 1) / (times + 1);
+}
+const firstDrift = s => s.events.length ? { time: s.events[0].t / 60, event: true } : { time: s.sec / 60, event: false };
+const driftRate = s => s.events.length / (s.sec / 600); // 10분당 이탈 횟수
+
+// 가상 데이터: 20분까지는 평균 25분에 한 번, 그 뒤에는 8분에 한 번 이탈하는 사람
+const HAZARD = t => t < 20 ? 1 / 25 : 1 / 8;
+const trueSurvival = t => Math.exp(-(Math.min(t, 20) / 25 + Math.max(0, t - 20) / 8));
+function simulate(now, count = 60, seed = 5) {
+  const r = rng(seed), out = [];
+  let block = [];
+  for (let i = 0; i < count; i++) {
+    if (!block.length) block = shuffle([15, 25, 40], r);
+    const plan = block.pop(), events = [];
+    for (let t = 1 / 12; t <= plan; t += 1 / 12) if (r() < HAZARD(t) / 12) events.push({ t: Math.round(t * 60), k: "mind" });
+    const pre = 300 + r() * 50;
+    out.push({ id: "d" + i, start: now - (count - i) * 86400000 / 3, plan, sec: plan * 60, events, rate: Math.max(1, Math.min(5, Math.round(4.6 - events.length * .6 + r() - .5))), done: true, random: true, task: "가상", pre: { ms: pre }, post: { ms: pre + plan * .5 + (r() - .5) * 60 } });
+  }
+  return out;
+}
+</script>
+
+<!-- ───────────── 2. 화면 ───────────── -->
+<script>
+"use strict";
+const KEY = "focus-lab-v1", view = document.getElementById("view"), $ = s => view.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const pad = n => String(n).padStart(2, "0"), pct = x => Math.round(x * 100) + "%";
+const dateKey = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }; // toISOString은 UTC라 한국에서 오전 9시 전에는 어제 날짜가 된다
+const stamp = t => dateKey(t) + " " + pad(new Date(t).getHours()) + ":" + pad(new Date(t).getMinutes());
+const clock = ms => { const s = Math.ceil(ms / 1000); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); };
+
+const EMPTY = { v: 1, sessions: [], plan: 25, random: false, arms: [15, 25, 40], block: [], react: false, autoTab: false, run: null };
+let S = { ...EMPTY }, saveFailed = false;
+try { S = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { saveFailed = true; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); saveFailed = false; } catch { saveFailed = true; } };
+
+/* ---------- 타이머 ----------
+   run = 진행 중인 세션. 남은 시간을 1초씩 빼지 않고 끝나는 시각에서 현재 시각을 빼서 구하므로
+   탭이 느려지거나 새로고침해도 시간이 밀리지 않는다.
+   stage: pre(전 반응 측정) → run → post(후 반응 측정) → rate(평가)                         */
+let timer = null, audio = null, lock = null;
+const left = () => { const r = S.run; return Math.max(0, r.end ? r.end - Date.now() : r.left); };
+const elapsed = () => (S.run.total - left()) / 1000;
+function unlockAudio() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {} } // 브라우저는 클릭한 뒤에만 소리를 허용한다
+function beep() {
+  if (!audio) return;
+  [0, .25, .5].forEach((d, i) => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d; o.frequency.value = [660, 880, 1100][i]; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .23); });
+}
+async function keepAwake(on) { try { if (on) lock = await navigator.wakeLock.request("screen"); else if (lock) { await lock.release(); lock = null; } } catch {} }
+function begin(kind) {
+  unlockAudio();
+  let plan = kind === "rest" ? 5 : S.plan;
+  const random = kind === "focus" && S.random;
+  if (random) { if (!S.block.length) S.block = shuffle(S.arms); plan = S.block.pop(); } // 블록 무작위: 세 길이가 한 번씩 나온 뒤 다시 섞는다
+  S.run = { kind, plan, random, total: plan * 60000, left: plan * 60000, end: null, start: null, events: [], pauses: 0, task: kind === "focus" ? ($("#task")?.value.trim() || "") : "", stage: "run" };
+  if (kind === "focus" && S.react) { S.run.stage = "pre"; newReaction(); } else resume();
+  save(); render();
+}
+function resume() { const r = S.run; r.start = r.start || Date.now(); r.end = Date.now() + r.left; clearInterval(timer); timer = setInterval(tick, 250); keepAwake(true); save(); }
+function pause() { const r = S.run; r.left = left(); r.end = null; r.pauses++; clearInterval(timer); keepAwake(false); save(); render(); }
+function tick() { if (!S.run || S.run.stage !== "run") return; if (left() <= 0) finish(true); else drawDial(); }
+function finish(done) {
+  const r = S.run; r.sec = done ? r.total / 1000 : elapsed(); r.done = done; r.left = left(); r.end = null;
+  clearInterval(timer); keepAwake(false); if (done) beep();
+  if (r.kind === "rest" || r.sec < 60) { if (r.random) S.block.push(r.plan); message = r.kind === "rest" ? "휴식이 끝났어요." : "1분이 안 된 세션은 기록하지 않았어요."; S.run = null; }
+  else { r.stage = r.pre ? "post" : "rate"; if (r.pre) newReaction(); }
+  save(); document.title = "집중 타이머 실험실"; tab = "timer"; render();
+}
+function drift(k, at) {
+  const r = S.run; if (!r || r.kind !== "focus" || r.stage !== "run" || !r.end) return;
+  r.events.push({ t: Math.round(at ?? elapsed()), k }); r.events.sort((a, b) => a.t - b.t); save(); drawDial();
+}
+let hiddenAt = null;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hiddenAt = S.run && S.run.end ? elapsed() : null; return; }
+  if (S.run && S.run.end) { if (S.autoTab && hiddenAt != null && elapsed() - hiddenAt > 5 && left() > 0) drift("tab", hiddenAt); keepAwake(true); tick(); }
+  hiddenAt = null;
 });
-document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target.tagName!=="BUTTON"){e.preventDefault();$("go").click()}});
-draw();
+
+/* ---------- 반응 속도 측정: 무작위 간격으로 바뀌는 색에 반응하는 시간, 10번의 중앙값 ---------- */
+let rt = null;
+function newReaction() { if (rt) clearTimeout(rt.timer); rt = { list: [], early: 0, state: "ready" }; }
+function rtWait() {
+  rt.state = "wait"; rtDraw("색이 바뀌면 누르세요");
+  rt.timer = setTimeout(() => requestAnimationFrame(() => { rt.state = "go"; rtDraw("지금!"); requestAnimationFrame(now => rt.at = now);
+    rt.timer = setTimeout(() => rtHit(3000), 3000); }), 1500 + Math.random() * 3000);
+}
+function rtDraw(text) { const p = $("#pad"); if (p) { p.textContent = text; p.classList.toggle("go", rt.state === "go"); $("#rtCount").textContent = `${rt.list.length} / 10`; } }
+function rtPress(time) {
+  if (rt.state === "ready") rtWait();
+  else if (rt.state === "wait") { clearTimeout(rt.timer); rt.early++; rt.state = "pause"; rtDraw("너무 빨랐어요"); rt.timer = setTimeout(rtWait, 900); }
+  else if (rt.state === "go" && rt.at && time > rt.at) rtHit(time - rt.at);
+}
+function rtHit(ms) {
+  clearTimeout(rt.timer); rt.at = null; rt.list.push(ms);
+  if (rt.list.length < 10) { rt.state = "pause"; rtDraw(ms >= 3000 ? "놓쳤어요" : Math.round(ms) + "ms"); rt.timer = setTimeout(rtWait, 700); return; }
+  const result = { ms: median(rt.list), lapses: rt.list.filter(x => x > 500).length, early: rt.early }, r = S.run;
+  rt = null;
+  if (r.stage === "pre") { r.pre = result; r.stage = "run"; resume(); } else { r.post = result; r.stage = "rate"; }
+  save(); render();
+}
+
+/* ---------- 탭: 타이머 ---------- */
+let message = "";
+const C = 2 * Math.PI * 54;
+function dial(total, rest, label, events = []) {
+  const f = rest / total;
+  return `<div class="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" stroke="var(--ring)"/><circle id="prog" cx="60" cy="60" r="54" stroke="var(--acc)" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}"/><g id="marks">${marks(events, total)}</g></svg><div class="time"><b id="t">${clock(rest)}</b><span class="sub" id="state">${label}</span></div></div>`;
+}
+// 남은 시간 고리가 시계 반대 방향으로 줄어드는 것에 맞춰 이탈한 순간을 표시한다
+const marks = (ev, total) => ev.map(e => { const a = 2 * Math.PI * (1 - e.t * 1000 / total), p = q => `${60 + q * Math.cos(a)} ${60 + q * Math.sin(a)}`; return `<path d="M${p(47)}L${p(59.5)}" stroke="var(--mark)" stroke-width="2.4" stroke-linecap="round"/>`; }).join("");
+function drawDial() {
+  const r = S.run; if (!r) return;
+  document.title = clock(left()) + " 집중 타이머";
+  if (!$("#prog")) return;
+  $("#t").textContent = clock(left()); $("#prog").style.strokeDashoffset = C * (1 - left() / r.total);
+  $("#marks").innerHTML = marks(r.events, r.total);
+  if ($("#driftN")) $("#driftN").textContent = `지금까지 ${r.events.length}번`;
+}
+function viewTimer() {
+  const r = S.run;
+  if (!r) {
+    const day = S.sessions.filter(s => dateKey(s.start) === dateKey(Date.now())), min = Math.round(day.reduce((a, s) => a + s.sec, 0) / 60);
+    const out = `<div class="timer">${message ? `<p role="status">${message}</p>` : ""}${saveFailed ? `<div class="notice">이 브라우저에서는 기록이 저장되지 않아요. 비공개 창이라면 일반 창에서 열어 주세요.</div>` : ""}
+      ${S.random ? `<div class="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" stroke="var(--ring)"/></svg><div class="time"><b>?</b><span class="sub">${S.arms.join(", ")}분 중 하나</span></div></div>` : dial(1, 1, "준비").replace(clock(1), clock(S.plan * 60000))}
+      <div class="row" role="group" aria-label="집중 시간">${S.random ? "" : [15, 25, 40, 50].map(m => `<button class="btn" data-act="plan" data-m="${m}" aria-pressed="${S.plan === m}">${m}분</button>`).join("")}</div>
+      <input class="wide" type="text" id="task" maxlength="60" aria-label="할 일" placeholder="이번에 할 일 (예: 수학 기출 10문제)">
+      <div class="row even"><button class="btn main" data-act="focus">집중 시작</button><button class="btn" data-act="rest">5분 휴식</button></div>
+      <p class="sub">오늘 ${day.length}번, 모두 ${min}분 집중했어요.</p></div>
+      <h2>측정 설정</h2>
+      <p><label><input type="checkbox" data-set="random" ${S.random ? "checked" : ""}> 집중 시간을 무작위로 정하기</label><br><span class="sub">나에게 맞는 길이를 비교하는 실험이에요. 세 가지 길이가 고르게 섞여 나와요.</span></p>
+      ${S.random ? `<div class="row">비교할 길이(분) ${S.arms.map((a, i) => `<input type="number" data-arm="${i}" min="5" max="90" value="${a}" aria-label="${i + 1}번째 길이">`).join("")}</div><p class="sub" id="armMsg" role="status"></p>` : ""}
+      <p><label><input type="checkbox" data-set="react" ${S.react ? "checked" : ""}> 집중 전후에 반응 속도 재기</label><br><span class="sub">색이 바뀌는 순간 누르기를 10번씩 해요. 한 번에 40초쯤 걸려요.</span></p>
+      <p><label><input type="checkbox" data-set="autoTab" ${S.autoTab ? "checked" : ""}> 이 화면을 5초 넘게 벗어나면 이탈로 기록</label><br><span class="sub">휴대폰 화면이 꺼지거나 다른 창으로 공부해도 기록되니, 종이로 공부할 때만 켜세요.</span></p>`;
+    message = "";
+    return out;
+  }
+  if (r.stage === "pre" || r.stage === "post") {
+    if (!rt) newReaction();
+    return `<div class="timer"><h2>${r.stage === "pre" ? "시작하기 전 반응 속도" : "집중한 뒤 반응 속도"}</h2><p class="sub">색이 바뀌면 바로 누르세요. Space 키도 돼요.</p><button class="pad" id="pad">눌러서 시작</button><p id="rtCount">0 / 10</p><button class="btn" data-act="skiprt">이번에는 건너뛰기</button></div>`;
+  }
+  if (r.stage === "rate") return `<div class="timer"><h2>${r.done ? "끝까지 집중했어요" : `${Math.round(r.sec / 60)}분에 멈췄어요`}</h2><p>이탈 ${r.events.length}번${r.pre && r.post ? `, 반응 속도 ${Math.round(r.pre.ms)}ms에서 ${Math.round(r.post.ms)}ms` : ""}</p><p><b>얼마나 집중됐나요?</b></p><div class="stars">${[1, 2, 3, 4, 5].map(n => `<button class="btn" data-act="rate" data-n="${n}">${n}</button>`).join("")}</div><p class="sub">1 거의 안 됨, 5 완전히 몰입</p></div>`;
+  return `<div class="timer">${r.task ? `<p><b>${esc(r.task)}</b></p>` : ""}${dial(r.total, left(), r.end ? (r.kind === "rest" ? "쉬는 중" : "집중 중") : "일시정지", r.events)}
+    ${r.kind === "focus" ? `<button class="btn drift" data-act="drift" ${r.end ? "" : "disabled"}>딴생각이 났어요 (D)</button><p class="sub" id="driftN" role="status">지금까지 ${r.events.length}번</p>` : ""}
+    <div class="row even"><button class="btn main" data-act="toggle">${r.end ? "일시정지" : "계속"}</button><button class="btn" data-act="stop">여기서 끝내기</button></div></div>`;
+}
+
+/* ---------- 탭: 분석 ---------- */
+let demo = false, demoData = null;
+const CW = () => innerWidth < 600 ? 380 : 640; // 좁은 화면에서는 그래프 좌표 폭을 줄여 글자가 작아지지 않게 한다
+const ticks = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n)).join("");
+function viewStats() {
+  if (demo && !demoData) demoData = simulate(Date.now());
+  const list = demo ? demoData : S.sessions;
+  const top = `<div class="row"><button class="btn" data-act="demo" data-v="0" aria-pressed="${!demo}">내 기록</button><button class="btn" data-act="demo" data-v="1" aria-pressed="${demo}">가상 데이터</button></div>${demo ? `<div class="notice">컴퓨터가 만든 가상의 60세션이에요. 분석 방법을 점검하는 용도이고, 실제 측정 결과가 아니에요.</div>` : ""}`;
+  if (!list.length) return top + `<h2>아직 기록이 없어요</h2><p>집중 세션을 한 번 끝내면 여기에 분석이 나타나요. 가상 데이터로 화면을 미리 볼 수도 있어요.</p>`;
+  return top + `<div class="figures"><div><b>${list.length}번</b>집중 세션</div><div><b>${(list.reduce((a, s) => a + s.sec, 0) / 3600).toFixed(1)}시간</b>집중한 시간</div><div><b>${pct(mean(list.map(s => +s.done)))}</b>끝까지 마친 비율</div></div>
+    <h2>나는 얼마나 오래 집중할 수 있나</h2>${survival(list)}
+    <h2>어떤 길이가 나에게 맞나</h2>${compare(list.filter(s => s.random))}
+    <h2>집중한 뒤 반응이 느려지나</h2>${reaction(list.filter(s => s.pre && s.post))}
+    ${demo ? "" : `<h2>최근 14일</h2>${daily(list)}`}`;
+}
+function survival(list) {
+  if (list.length < 5) return `<p class="sub">세션이 5번 쌓이면 나타나요. 지금 ${list.length}번이에요.</p>`;
+  const km = kaplanMeier(list.map(firstDrift)), W = CW(), H = 300, L = 46, B = 42, max = Math.max(5, Math.ceil(km.end / 5) * 5);
+  const X = t => L + t / max * (W - L - 14), Y = s => 10 + (H - B - 10) * (1 - s);
+  const path = key => km.steps.map((p, i) => i ? `H${X(p.t).toFixed(1)}V${Y(p[key]).toFixed(1)}` : `M${X(0)} ${Y(1)}`).join("") + `H${X(km.end)}`;
+  const back = km.steps.map((p, i) => `L${X(i + 1 < km.steps.length ? km.steps[i + 1].t : km.end)} ${Y(p.lo)}L${X(p.t)} ${Y(p.lo)}`).reverse().join("");
+  const cens = list.map(firstDrift).filter(o => !o.event), at = t => km.steps.filter(p => p.t <= t).at(-1);
+  return `<p>${km.median != null ? `세션의 절반은 <b>${km.median.toFixed(1)}분</b> 안에 첫 이탈이 있었어요. 집중 시간을 정할 때 이 값을 출발점으로 삼아 보세요.` : "이탈 없이 끝난 세션이 많아서 절반이 무너지는 시점은 아직 알 수 없어요. 더 긴 세션을 섞어 보세요."}</p>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="시간이 지날수록 이탈 없이 집중을 유지한 세션의 비율">
+    ${ticks(4, f => `<line x1="${L}" x2="${W - 14}" y1="${Y(f)}" y2="${Y(f)}" stroke="var(--ring)"/><text x="${L - 6}" y="${Y(f) + 4}" text-anchor="end">${f * 100}%</text>`)}${ticks(5, f => `<text x="${X(f * max)}" y="${H - 23}" text-anchor="middle">${Math.round(f * max * 10) / 10}</text>`)}<text x="${(L + W) / 2}" y="${H - 4}" text-anchor="middle">시작한 뒤 지난 시간(분)</text>
+    <path d="${path("hi")}${back}Z" fill="var(--acc)" opacity=".14"/><path d="${path("s")}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
+    ${cens.map(o => `<path d="M${X(o.time)} ${Y(at(o.time).s) - 6}v12" stroke="var(--acc)" stroke-width="1.5"/>`).join("")}
+    ${demo ? `<polyline points="${Array.from({ length: 81 }, (_, i) => `${X(km.end * i / 80)},${Y(trueSurvival(km.end * i / 80))}`).join(" ")}" fill="none" stroke="var(--mark)" stroke-width="2" stroke-dasharray="6 5"/>` : ""}
+    ${Array.from({ length: 40 }, (_, i) => { const t = km.end * (i + .5) / 40, p = at(t); return `<rect data-tip="${t.toFixed(1)}분까지 유지 ${pct(p.s)} (${pct(p.lo)}~${pct(p.hi)})" x="${X(km.end * i / 40)}" y="10" width="${(X(km.end) - L) / 40}" height="${H - B - 10}" fill="transparent"/>`; }).join("")}</svg>
+    <p class="sub">첫 이탈 전까지 버틴 세션의 비율(카플란-마이어 추정)이에요. 옅은 띠는 95% 신뢰구간, 짧은 세로선은 이탈 없이 끝난 세션이에요.${demo ? " 주황 점선은 가상 데이터를 만들 때 쓴 진짜 곡선이에요. 추정이 이 선을 따라가는지 보세요." : ""}</p>
+    <details><summary>표로 보기</summary><div class="scroll"><table><tr><th class="num">시각(분)</th><th class="num">유지하던 세션</th><th class="num">이탈</th><th class="num">유지 비율</th></tr>${km.steps.slice(1).map(p => `<tr><td class="num">${p.t.toFixed(1)}</td><td class="num">${p.n}</td><td class="num">${p.d}</td><td class="num">${pct(p.s)}</td></tr>`).join("")}</table></div></details>`;
+}
+function compare(list) {
+  const arms = [...new Set(list.map(s => s.plan))].sort((a, b) => a - b).map(m => ({ m, s: list.filter(x => x.plan === m) })), ready = arms.filter(a => a.s.length >= 5);
+  if (ready.length < 2) return `<p class="sub">타이머 탭에서 ‘집중 시간을 무작위로 정하기’를 켜고, 길이마다 5번 넘게 해 보면 비교할 수 있어요.${arms.length ? ` 지금은 ${arms.map(a => `${a.m}분 ${a.s.length}번`).join(", ")}이에요.` : ""} 직접 고른 세션은 컨디션에 따라 길이를 골랐을 수 있어서 빼요.</p>`;
+  const chart = (title, f, fmt, unit) => {
+    const g = ready.map(a => a.s.map(f)), r = rng(3), ci = g.map(x => bootstrap(x, r)), p = permutationGroups(g, r), W = CW(), span = W - 130, lo = f === driftRate ? 0 : 1, hi = f === driftRate ? Math.max(1, ...ci.map(c => c[1])) * 1.1 : 5, H = ready.length * 46 + 38, X = v => 100 + (v - lo) / (hi - lo) * span;
+    return `<h2 style="font-size:1rem;margin-top:22px">${title}</h2><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${ticks(4, q => { const v = lo + q * (hi - lo); return `<line x1="${X(v)}" x2="${X(v)}" y1="6" y2="${H - 26}" stroke="var(--ring)"/><text x="${X(v)}" y="${H - 8}" text-anchor="middle">${+v.toFixed(hi > 2 ? 1 : 2)}${unit}</text>`; })}
+      ${ready.map((a, i) => { const y = 32 + i * 46, m = mean(g[i]); return `<g tabindex="0" data-tip="${a.m}분: 평균 ${fmt(m)}, 95% 신뢰구간 ${fmt(ci[i][0])}~${fmt(ci[i][1])}, ${a.s.length}번"><rect x="0" y="${y - 22}" width="${W}" height="44" fill="transparent"/><text x="84" y="${y + 5}" text-anchor="end">${a.m}분 (${a.s.length}번)</text><line x1="${X(ci[i][0])}" x2="${X(ci[i][1])}" y1="${y}" y2="${y}" stroke="var(--acc)" stroke-width="3"/><circle cx="${X(m)}" cy="${y}" r="6" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/><text x="${X(m)}" y="${y - 11}" text-anchor="middle">${fmt(m)}</text></g>`; }).join("")}</svg>
+      <p class="sub">길이에 따른 차이가 없는데도 우연히 이만큼 벌어질 확률(p값)은 ${p < .001 ? "0.001 미만" : p.toFixed(3)}이에요. ${p < .05 ? "길이가 영향을 준다고 볼 근거가 있어요." : "아직 길이가 영향을 준다고 말하기 어려워요."}</p>`;
+  };
+  return chart("10분당 이탈 횟수 (적을수록 좋음)", driftRate, v => v.toFixed(2), "번") + chart("스스로 매긴 집중도 (5점 만점)", s => s.rate, v => v.toFixed(2), "점") +
+    `<p class="sub">점은 평균, 가로선은 부트스트랩 95% 신뢰구간이에요. 중간에 멈춘 세션도 처음 정해진 길이로 넣었어요. 지표를 두 개 검정하므로 우연히 하나가 0.05보다 작게 나올 가능성도 커져요. 어느 쪽을 주된 지표로 볼지 미리 정해 두세요.</p>`;
+}
+function reaction(list) {
+  if (list.length < 6) return `<p class="sub">설정에서 반응 속도 재기를 켜고 6번 넘게 측정하면 나타나요. 지금 ${list.length}번이에요.</p>`;
+  const d = list.map(s => s.post.ms - s.pre.ms), r = rng(9), ci = bootstrap(d, r), p = signFlipTest(d, r), m = mean(d), sg = v => (v > 0 ? "+" : "") + Math.round(v) + "ms";
+  return `<div class="figures"><div><b>${Math.round(mean(list.map(s => s.pre.ms)))}ms</b>집중 전 평균</div><div><b>${Math.round(mean(list.map(s => s.post.ms)))}ms</b>집중 후 평균</div><div><b>${sg(m)}</b>차이 (95% 신뢰구간 ${sg(ci[0])}~${sg(ci[1])})</div></div>
+    <p>${p < .05 ? `집중한 뒤 반응이 ${m > 0 ? "느려졌다" : "빨라졌다"}고 볼 근거가 있어요` : "전후 차이가 뚜렷하지 않아요"} (p ${p < .001 ? "< 0.001" : "= " + p.toFixed(3)}). ${m < 0 ? "측정에 익숙해져서 빨라졌을 수도 있어요." : ""}</p><p class="sub">화면과 키보드의 지연이 수십 ms 섞여 있어서 절댓값은 믿기 어려워요. 같은 기기로 잰 전후 차이만 보세요.</p>`;
+}
+function daily(list) {
+  const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return { d, min: Math.round(list.filter(s => dateKey(s.start) === dateKey(d)).reduce((a, s) => a + s.sec, 0) / 60) }; });
+  const max = Math.max(1, ...days.map(x => x.min)), W = CW(), bw = (W - 20) / 14;
+  return `<svg class="chart" viewBox="0 0 ${W} 180" role="img" aria-label="최근 14일 날짜별 집중 시간">${days.map((x, i) => { const h = x.min / max * 120, q = 10 + i * bw + bw / 2 - 11; return `<g data-tip="${x.d.getMonth() + 1}월 ${x.d.getDate()}일 ${x.min}분"><rect x="${10 + i * bw}" y="10" width="${bw}" height="140" fill="transparent"/>${x.min ? `<path d="M${q} 150v${-Math.max(0, h - 4)}q0 -4 4 -4h14q4 0 4 4v${Math.max(0, h - 4)}z" fill="var(--acc)"/><text x="${q + 11}" y="${142 - h}" text-anchor="middle">${x.min}</text>` : ""}<text x="${q + 11}" y="170" text-anchor="middle">${x.d.getDate()}</text></g>`; }).join("")}<line x1="10" x2="${W - 10}" y1="150" y2="150" stroke="var(--sub)"/></svg><p class="sub">막대 위 숫자는 분이에요.</p>`;
+}
+
+/* ---------- 탭: 기록 ---------- */
+function viewLog() {
+  const list = S.sessions.slice().reverse();
+  return `<h2>세션 기록 ${list.length}개</h2>${list.length ? `<div class="scroll"><table><tr><th>시작</th><th>할 일</th><th class="num">시간</th><th class="num">이탈</th><th class="num">집중도</th><th></th></tr>${list.map(s => `<tr><td style="white-space:nowrap">${stamp(s.start).slice(5)}</td><td>${esc(s.task || "")}</td><td class="num" style="white-space:nowrap">${Math.round(s.sec / 60)}/${s.plan}분</td><td class="num">${s.events.length}</td><td class="num">${s.rate}</td><td><button class="btn" data-act="del" data-id="${s.id}" aria-label="${stamp(s.start)} 기록 삭제">삭제</button></td></tr>`).join("")}</table></div><p class="sub">잘못 켠 세션만 지우세요. 마음에 들지 않는 결과를 지우면 분석이 틀어져요.</p>` : `<p>타이머 탭에서 집중 세션을 끝내면 여기에 쌓여요.</p>`}
+    <h2>파일로 저장</h2><p class="sub">기록은 이 브라우저에만 있어요. CSV는 엑셀에서 열고, 백업 파일은 다른 기기에서 불러올 때 쓰세요.</p><div class="row"><button class="btn" data-act="csv">CSV 저장</button><button class="btn" data-act="backup">백업 파일 저장</button><button class="btn" data-act="restore">백업 불러오기</button><input type="file" id="file" accept=".json" hidden></div><p id="msg" role="status"></p>`;
+}
+function download(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+const cell = v => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s) && isNaN(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function exportCsv() {
+  const rows = [["시작", "할 일", "계획(분)", "실제(초)", "완료", "길이 무작위", "이탈 횟수", "이탈 시각(초)", "일시정지", "집중도", "전 반응(ms)", "후 반응(ms)"], ...S.sessions.map(s => [stamp(s.start), s.task, s.plan, Math.round(s.sec), +s.done, +s.random, s.events.length, s.events.map(e => e.t).join(" "), s.pauses, s.rate, s.pre ? Math.round(s.pre.ms) : "", s.post ? Math.round(s.post.ms) : ""])];
+  download("집중 기록.csv", "\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n"), "text/csv");
+}
+
+/* ---------- 화면 전환과 이벤트 ---------- */
+const TABS = { timer: ["타이머", viewTimer], stats: ["분석", viewStats], log: ["기록", viewLog] };
+let tab = "timer";
+function render() {
+  document.getElementById("nav").innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-tab="${k}" ${k === tab ? 'aria-current="page"' : ""}>${v[0]}</button>`).join("");
+  view.innerHTML = TABS[tab][1](); if (S.run && S.run.stage === "run") drawDial();
+}
+document.getElementById("nav").onclick = e => { const b = e.target.closest("[data-tab]"); if (!b) return; if (rt) newReaction(); tab = b.dataset.tab; render(); scrollTo(0, 0); document.querySelector(`[data-tab=${tab}]`).focus({ preventScroll: true }); };
+const ACT = {
+  plan: b => { const t = $("#task").value; S.plan = +b.dataset.m; save(); render(); $("#task").value = t; },
+  focus: () => begin("focus"), rest: () => begin("rest"), drift: () => drift("mind"),
+  toggle: () => { unlockAudio(); if (S.run.end) pause(); else { resume(); render(); } }, stop: () => finish(false),
+  skiprt: () => { clearTimeout(rt && rt.timer); rt = null; const r = S.run; if (r.stage === "pre") { r.stage = "run"; resume(); } else r.stage = "rate"; save(); render(); },
+  rate: b => { const { start, plan, sec, events, done, random, task, pauses, pre, post } = S.run; S.sessions.push({ id: String(start), start, plan, sec, events, done, random, task, pauses, pre, post, rate: +b.dataset.n }); S.run = null; message = "기록했어요."; save(); render(); },
+  demo: b => { demo = b.dataset.v === "1"; render(); },
+  del: b => { if (confirm("이 기록을 지울까요? 되돌릴 수 없어요.")) { S.sessions = S.sessions.filter(s => s.id !== b.dataset.id); save(); render(); } },
+  csv: exportCsv, backup: () => download("집중 타이머 백업.json", JSON.stringify({ ...S, run: null }), "application/json"), restore: () => $("#file").click()
+};
+view.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && !b.disabled) ACT[b.dataset.act](b); });
+view.addEventListener("pointerdown", e => { if (e.target.id === "pad") { e.preventDefault(); rtPress(e.timeStamp); } });
+view.addEventListener("change", async e => {
+  const d = e.target.dataset;
+  if (d.set) { const t = $("#task").value; S[d.set] = e.target.checked; save(); render(); $("#task").value = t; $(`[data-set=${d.set}]`).focus(); }
+  if (d.arm) { const a = S.arms.slice(), v = Math.round(+e.target.value); a[d.arm] = v; if (!(v >= 5 && v <= 90) || new Set(a).size < 3) { e.target.value = S.arms[d.arm]; $("#armMsg").textContent = "5분에서 90분 사이로, 서로 다르게 정해 주세요."; return; } S.arms = a; S.block = []; save(); render(); }
+  if (e.target.id === "file" && e.target.files[0]) {
+    try { const x = JSON.parse(await e.target.files[0].text()); if (x.v !== 1 || !Array.isArray(x.sessions)) throw 0;
+      if (S.run) { $("#msg").textContent = "진행 중인 세션을 먼저 끝내 주세요."; return; }
+      if (!confirm(`세션 ${x.sessions.length}개가 든 백업이에요. 지금 이 브라우저의 기록을 이걸로 바꿀까요?`)) return;
+      S = { ...EMPTY, ...x }; save(); render(); $("#msg").textContent = "백업을 불러왔어요."; } catch { $("#msg").textContent = "이 타이머에서 저장한 백업 파일이 아니에요. 다른 파일을 골라 주세요."; }
+  }
+});
+document.addEventListener("keydown", e => {
+  if (tab !== "timer" || e.repeat || e.target.matches("input[type=text],input[type=number]")) return;
+  const r = S.run;
+  if (r && (r.stage === "pre" || r.stage === "post")) { if (e.code === "Space" && e.target.dataset.act !== "skiprt") { e.preventDefault(); rtPress(e.timeStamp); } return; }
+  if (e.code === "KeyD" && !e.ctrlKey && !e.metaKey) drift("mind");
+  if (e.code === "Space" && !e.target.matches("button,input")) { e.preventDefault(); if (!r) begin("focus"); else if (r.stage === "run") ACT.toggle(); }
+});
+const tip = document.getElementById("tip");
+const showTip = e => { const g = e.target.closest?.("[data-tip]"); if (!g) return tip.style.display = "none"; tip.textContent = g.dataset.tip; tip.style.display = "block"; const r = g.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top; tip.style.left = Math.max(8, Math.min(x + 12, innerWidth - tip.offsetWidth - 8)) + "px"; tip.style.top = Math.max(8, y - 44) + "px"; };
+["pointermove", "focusin", "pointerdown"].forEach(t => document.addEventListener(t, showTip));
+if (S.run && S.run.stage === "run" && S.run.end) timer = setInterval(tick, 250); // 새로고침해도 이어서 진행
+render(); if (S.run) tick();
 </script>
 </body>
 </html>
